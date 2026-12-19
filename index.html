@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schätz-Poker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0d6b45;--felt2:#0a5236;--rim:#3b2416;--bg:#0b2419;--ink:#f4f1e8;--mut:#b9cbbf;--acc:#ffcf33;--red:#e5484d;--card:#fbfaf6;--cardink:#1b1b1b;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(ellipse 120% 700px at 50% 0,#123a29,var(--bg)) no-repeat;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Righteous,Barlow,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:#24513d;color:var(--ink);font-weight:700}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.pri{background:var(--acc);color:#241a00}
+.dan{background:var(--red);color:#fff}
+.gho{background:transparent;border:1px solid var(--line)}
+input,select{background:#0a1f16;color:var(--ink);border:1px solid #3a6650;border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+label{display:block;font-size:14px;color:var(--mut);font-weight:600}
+label>input,label>select{margin-top:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:#ffb4b4;font-weight:600}
+
+/* Startseite */
+#home .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:24px 0}
+#home h1{font-size:clamp(40px,7vw,64px);color:var(--acc)}
+#home .lead{font-size:18px;max-width:34em}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:18px 0}
+.steps div{background:rgba(255,255,255,.07);border-radius:10px;padding:8px;font-size:13px;text-align:center}
+.steps b{display:block;font-size:15px;color:var(--acc)}
+.mini{aspect-ratio:16/10;border-radius:50%/42%;background:radial-gradient(ellipse at 50% 40%,#16915e,var(--felt) 45%,var(--felt2));border:14px solid var(--rim);box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 40px rgba(0,0,0,.4);display:grid;place-items:center;position:relative}
+.mini .q{background:var(--card);color:var(--cardink);border-radius:12px;padding:12px 16px;max-width:70%;font-weight:700;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.mini .chip{position:absolute;width:34px;height:34px;border-radius:50%;border:5px dashed #fff;background:var(--red)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:8px}
+.panel{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font-size:24px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+
+/* Lobby */
+#lobby .code{font-family:Righteous,sans-serif;font-size:clamp(44px,9vw,72px);letter-spacing:.08em;color:var(--acc);line-height:1}
+.plist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.plist li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
+.plist li .nm{flex:1;font-weight:700}
+.plist select{width:auto;min-height:38px;padding:4px 8px}
+.plist button{min-height:38px;padding:6px 12px}
+
+/* Spiel */
+#game header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#game header h1{font-size:28px;color:var(--acc)}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.table{position:relative;aspect-ratio:16/10;min-height:440px;margin:40px 50px 70px}
+.felt{position:absolute;inset:0;border-radius:50%/44%;background:radial-gradient(ellipse at 50% 40%,#16915e,var(--felt) 45%,var(--felt2));border:16px solid var(--rim);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 50px rgba(0,0,0,.45)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(60%,560px);text-align:center;display:grid;gap:10px}
+.qcard{background:var(--card);color:var(--cardink);border-radius:14px;padding:12px 16px;font-weight:700;font-size:clamp(15px,1.7vw,19px);line-height:1.3;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.qcard small{display:block;font-weight:600;color:#666;font-size:13px;margin-top:4px}
+.reveal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rc{border-radius:12px;padding:8px 6px;min-height:72px;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.25;font-weight:700}
+.rc span{font-size:12px;font-weight:600;opacity:.75;display:block;margin-bottom:2px}
+.rc.off{background:repeating-linear-gradient(45deg,#7d1d22,#7d1d22 6px,#952a30 6px,#952a30 12px);color:#ffd7d9;border:3px solid #fff}
+.rc.on{background:var(--card);color:var(--cardink);border:3px solid var(--acc)}
+.rc.ans.on{background:var(--acc);color:#241a00}
+.potline{font-weight:700;font-size:18px}
+.potline b{color:var(--acc);font-size:22px}
+.res{background:rgba(0,0,0,.55);border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px}
+.seat{position:absolute;transform:translate(-50%,-50%);width:132px;background:#10261c;border:2px solid #2f5c47;border-radius:12px;padding:6px 8px;text-align:center;font-size:13px;line-height:1.3;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:border-color .2s}
+.seat .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .st{color:var(--acc);font-weight:700}
+.seat .la{color:var(--mut);font-size:12px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .gs{background:var(--card);color:var(--cardink);border-radius:6px;padding:1px 6px;font-weight:700;margin-top:3px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat.me{border-color:#8fd3b0}
+.seat.turn{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,207,51,.35),0 6px 16px rgba(0,0,0,.4)}
+.seat.fold{opacity:.45}
+.seat.win{border-color:var(--acc);background:#3a3110}
+.seat.outp{opacity:.3}
+.tags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:2px}
+.tag{border-radius:999px;padding:0 6px;font-size:11px;font-weight:700;background:#2c4a3c}
+.tag.d{background:#fff;color:#111}
+.tag.b{background:#3b5bdb}
+.tag.lv{background:#5a3a8a}
+.bar{height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.betchip{position:absolute;transform:translate(-50%,-50%);background:#0008;border-radius:999px;padding:2px 8px 2px 4px;font-weight:700;font-size:13px;display:flex;gap:4px;align-items:center;white-space:nowrap}
+.betchip::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--red);border:3px dotted #fff}
+.side{display:grid;gap:12px}
+.box{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:12px}
+.box h3{font-size:18px;margin-bottom:6px}
+#log{max-height:340px;overflow:auto;font-size:14px;display:grid;gap:3px}
+#log div{border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:3px}
+.me-panel{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
+.mystat{display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+.mystat b{color:var(--acc);font-size:22px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{flex:1 1 120px}
+.raise{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center}
+.raise input[type=range]{padding:0;accent-color:var(--acc);border:0;background:transparent}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{flex:1 1 70px;min-height:40px;padding:6px 8px;font-size:14px}
+.guessrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.timer{font-weight:700;color:var(--acc)}
+.banner{background:var(--acc);color:#241a00;border-radius:12px;padding:10px 14px;font-weight:700}
+.final{text-align:center;padding:30px 10px}
+.final h2{font-size:44px;color:var(--acc);margin-bottom:10px}
+
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}#log{max-height:200px}}
+@media(max-width:760px){
+  #home .hero{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .table{aspect-ratio:auto;min-height:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .felt{display:none}
+  .center{position:static;transform:none;width:100%;background:radial-gradient(ellipse at 50% 30%,#16915e,var(--felt2));border:8px solid var(--rim);border-radius:24px;padding:12px;order:2}
+  .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;order:1}
+  .seat{position:static;transform:none;width:auto}
+  .betchip{display:none}
+  .seat .bt{display:block}
+}
+.seat .bt{display:none;font-weight:700;color:#ff9aa0;font-size:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="home" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Schätz-Poker</h1>
+      <p class="lead">Poker ohne Karten. Jede Hand beginnt mit einer Schätzfrage. Wer am Ende am nächsten an der richtigen Antwort liegt, gewinnt den Pot. Blinds, Raises, All-in und Side Pots funktionieren wie beim Texas Hold'em.</p>
+      <div class="steps">
+        <div><b>Tipp</b>Alle schätzen geheim</div>
+        <div><b>Runde 1</b>Erste Setzrunde</div>
+        <div><b>Runde 2</b>nach Hinweis 1</div>
+        <div><b>Runde 3</b>nach Hinweis 2</div>
+        <div><b>Runde 4</b>nach der Antwort</div>
+      </div>
+    </div>
+    <div class="mini" aria-hidden="true">
+      <div class="q">Wie hoch ist die Zugspitze?<br><span style="font-weight:600;color:#666;font-size:14px">Hinweis: zwischen 2.000 m und 3.500 m</span></div>
+      <i class="chip" style="left:14%;top:62%"></i><i class="chip" style="left:78%;top:24%;background:#3b5bdb"></i><i class="chip" style="left:70%;top:70%;background:#222"></i>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>Neuer Tisch</h2>
+      <label>Dein Name<input id="nameIn" maxlength="18" autocomplete="nickname"></label>
+      <div class="grid2" style="margin-top:10px">
+        <label>Anzahl Bots<input id="botsIn" type="number" min="0" max="15" value="3"></label>
+        <label>Stärke der Bots<select id="lvlIn"><option value="easy">Einfach</option><option value="medium" selected>Mittel</option><option value="hard">Schwer</option><option value="mix">Gemischt</option></select></label>
+        <label>Startkapital<input id="stackIn" type="number" min="100" step="100" value="1000"></label>
+        <label>Small Blind<input id="sbIn" type="number" min="1" value="10"></label>
+        <label>Blinds steigen alle<select id="upIn"><option value="0">nie</option><option value="5">5 Hände</option><option value="8" selected>8 Hände</option><option value="12">12 Hände</option></select></label>
+        <label>Bedenkzeit<select id="timerIn"><option value="0">unbegrenzt</option><option value="30">30 Sekunden</option><option value="45" selected>45 Sekunden</option><option value="90">90 Sekunden</option></select></label>
+        <label style="grid-column:1/-1">Tipps nach jeder Hand<select id="showIn"><option value="0" selected>Nur beim Showdown zeigen (wie beim Poker)</option><option value="1">Immer alle Tipps zeigen, auch von Ausgestiegenen</option></select></label>
+      </div>
+      <p class="small mut" style="margin:0 0 10px">Big Blind ist immer das Doppelte des Small Blind. Die Bots einzeln kannst du danach im Warteraum ändern.</p>
+      <div class="row">
+        <button class="pri" id="createBtn">Online-Tisch erstellen</button>
+        <button id="localBtn">Offline gegen Bots</button>
+      </div>
+      <p id="createErr" class="err small"></p>
+    </div>
+    <div class="panel">
+      <h2>Tisch beitreten</h2>
+      <p class="mut small" style="margin-top:0">Öffne diese Seite auf dem anderen Gerät und gib den Code ein, der beim Spielleiter angezeigt wird.</p>
+      <label>Tisch-Code<input id="codeIn" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700"></label>
+      <div class="row" style="margin-top:10px"><button class="pri" id="joinBtn">Beitreten</button></div>
+      <p id="joinErr" class="err small"></p>
+      <div id="resumeBox" class="hide" style="margin-top:14px">
+        <p class="small mut" style="margin:0 0 6px">Du warst zuletzt an einem Tisch.</p>
+        <button id="resumeBtn" class="gho"></button>
+      </div>
+      <p id="dbState" class="small mut" style="margin-top:16px">Verbindung zur Datenbank wird aufgebaut …</p>
+    </div>
+  </div>
+</div>
+
+<div id="lobby" class="wrap hide">
+  <div class="panels">
+    <div class="panel">
+      <p class="mut" style="margin:0">Tisch-Code</p>
+      <div class="code" id="lobCode"></div>
+      <p class="small mut" id="lobHelp">Auf einem anderen Gerät diese Seite öffnen, „Tisch beitreten“ wählen und den Code eingeben.</p>
+      <h2 style="margin-top:14px">Spieler</h2>
+      <ul class="plist" id="lobPlayers"></ul>
+      <div class="row" id="lobHostCtl">
+        <select id="addLvl" style="width:auto"><option value="easy">Einfach</option><option value="medium" selected>Mittel</option><option value="hard">Schwer</option></select>
+        <button id="addBotBtn">Bot hinzufügen</button>
+      </div>
+      <p id="lobWait" class="mut"></p>
+      <div class="row" style="margin-top:14px">
+        <button class="pri" id="startBtn">Spiel starten</button>
+        <button class="gho" id="lobLeave">Tisch verlassen</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>So läuft eine Hand</h2>
+      <ol class="small" style="padding-left:20px;margin:0;display:grid;gap:6px">
+        <li>Der Dealer-Knopf wandert weiter, Small Blind und Big Blind werden gesetzt.</li>
+        <li>Eine Schätzfrage erscheint. Jeder gibt geheim einen Tipp ab.</li>
+        <li>Erste Setzrunde, beginnend links vom Big Blind.</li>
+        <li>Hinweis 1 (grober Bereich), dann zweite Setzrunde.</li>
+        <li>Hinweis 2 (enger Bereich), dann dritte Setzrunde.</li>
+        <li>Die Antwort wird aufgedeckt, dann letzte Setzrunde.</li>
+        <li>Showdown: Der Tipp mit dem kleinsten Abstand gewinnt. Bei Gleichstand wird geteilt, Side Pots werden getrennt vergeben.</li>
+      </ol>
+      <p class="small mut">Ab der zweiten Runde beginnt der erste aktive Spieler links vom Dealer. Wer keinen Tipp abgibt, steigt aus. Spielleiter ist das Gerät, das den Tisch erstellt hat; es steuert auch die Bots. Fällt es aus, übernimmt nach etwa 40 Sekunden ein anderes Gerät.</p>
+      <div class="grid2" id="lobSettings"></div>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="wrap hide">
+  <header>
+    <h1>Schätz-Poker</h1>
+    <span class="pill" id="gCode"></span>
+    <span class="pill" id="gBlinds"></span>
+    <span class="pill" id="gHand"></span>
+    <span class="pill hide" id="gNet"></span>
+    <span style="flex:1"></span>
+    <button class="gho" id="nextBtn">Nächste Hand</button>
+    <button class="gho" id="leaveBtn">Tisch verlassen</button>
+  </header>
+  <div class="layout">
+    <div style="display:grid;gap:14px">
+      <div class="table" id="table">
+        <div class="felt"></div>
+        <div class="seats" id="seats"></div>
+        <div class="center" id="center"></div>
+      </div>
+      <div class="me-panel" id="mePanel">
+        <div class="mystat" id="myStat"></div>
+        <div id="guessBox" class="hide">
+          <label for="guessIn" id="guessLbl">Dein Tipp</label>
+          <div class="guessrow">
+            <input id="guessIn" type="number" step="any" inputmode="decimal">
+            <button class="pri" id="guessBtn">Tipp abgeben</button>
+          </div>
+          <label id="bcWrap" class="hide" style="margin-top:8px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="bcIn" style="width:22px;min-height:22px"> v. Chr.</label>
+        </div>
+        <div id="actBox" class="hide">
+          <div class="acts">
+            <button class="dan" id="foldBtn">Fold</button>
+            <button id="callBtn">Check</button>
+            <button class="pri" id="raiseBtn">Erhöhen</button>
+          </div>
+          <div id="raiseBox" style="display:grid;gap:8px;margin-top:10px">
+            <div class="raise">
+              <input type="range" id="raiseRange" aria-label="Betrag">
+              <input type="number" id="raiseIn" aria-label="Betrag in Chips">
+            </div>
+            <div class="quick">
+              <button class="gho" data-q="min">Minimum</button>
+              <button class="gho" data-q="half">½ Pot</button>
+              <button class="gho" data-q="pot">Pot</button>
+              <button class="gho" data-q="all">All-in</button>
+            </div>
+          </div>
+        </div>
+        <div id="waitBox" class="mut"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="box"><h3>Verlauf</h3><div id="log"></div></div>
+      <div class="box small mut" id="showNote"></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="fbdb.js"></script>
+<script src="questions.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

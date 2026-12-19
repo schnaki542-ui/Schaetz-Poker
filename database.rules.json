@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "state": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.matches(/^[A-Z]{4}$/)",
+        ".validate": "newData.hasChildren(['j', 't']) && newData.child('j').isString() && newData.child('j').val().length < 300000 && newData.child('t').isNumber()"
+      }
+    },
+    "acts": {
+      "$code": {
+        ".read": true,
+        "$id": {
+          ".write": "$code.matches(/^[A-Z]{4}$/)",
+          ".validate": "newData.hasChildren(['j', 't']) && newData.child('j').isString() && newData.child('j').val().length < 2000 && newData.child('t').isNumber()"
+        }
+      }
+    },
+    "lease": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.matches(/^[A-Z]{4}$/)",
+        ".validate": "newData.hasChildren(['holder', 'exp']) && newData.child('holder').isString() && newData.child('holder').val().length < 40 && newData.child('exp').isNumber()"
+      }
+    }
+  }
+}
